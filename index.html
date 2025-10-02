@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CyberNet — Операция ZERO_N0DE</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- BOOT -->
+  <div id="boot-screen" class="boot-screen">
+    <div class="boot-card">
+      <div class="brand">
+        <div class="logo">CYBER•NET</div>
+        <div class="subtitle">Операция «ZERO_N0DE» — Прототип</div>
+      </div>
+
+      <div class="boot-progress">
+        <div class="pbar">
+          <div class="pfill" id="boot-fill"></div>
+        </div>
+        <div class="boot-msg" id="boot-msg">Инициализация...</div>
+      </div>
+
+      <div class="boot-glow"></div>
+    </div>
+  </div>
+
+  <!-- DESKTOP -->
+  <div id="desktop" class="desktop hidden" aria-hidden="true">
+    <div class="desktop-bg"></div>
+
+    <header class="topbar">
+      <div class="top-left">
+        <div class="user-info">Оператор: <span id="player-name">Anon</span></div>
+        <div class="lvl">Lvl <span id="player-level">1</span></div>
+      </div>
+      <div class="top-right">
+        <div class="resource res-compute">⚡ <span id="res-compute">0</span></div>
+        <div class="resource res-band">🌐 <span id="res-bandwidth">0</span></div>
+        <div class="resource res-coins">₿ <span id="res-coins">0</span></div>
+        <div class="resource res-def">🛡️ <span id="res-defense">0</span></div>
+      </div>
+    </header>
+
+    <!-- Dock / Icons -->
+    <nav class="dock" role="navigation" aria-label="Dock">
+      <button class="dock-icon" data-open="terminal-window" title="Терминал">TERMINAL</button>
+      <button class="dock-icon" data-open="messenger-window" title="Messenger">KAINE</button>
+      <button class="dock-icon" data-open="case-window" title="Case File">CASE</button>
+      <button class="dock-icon" data-open="market-window" title="Market">MARKET</button>
+      <button class="dock-icon" id="btn-print-cards" title="Print Cards">PRINT</button>
+      <button class="dock-icon" id="show-log" title="System Log">LOG</button>
+    </nav>
+
+    <!-- System log panel -->
+    <aside id="system-log-panel" class="sys-panel" style="display:none;">
+      <div class="panel-head">Системный лог <button id="close-log">✕</button></div>
+      <div id="system-log" class="sys-log" aria-live="polite"></div>
+    </aside>
+
+    <!-- Floating windows -->
+    <div id="windows-root">
+      <!-- Terminal window -->
+      <div class="window win-terminal hidden" id="terminal-window" data-title="TERMINAL" style="left:60px;top:90px;">
+        <div class="win-header"><div class="win-title">TERMINAL</div><div class="win-actions"><button class="btn-min">—</button><button class="btn-close">✕</button></div></div>
+        <div class="win-body">
+          <div class="terminal-output" id="terminal-output" tabindex="0" aria-live="polite"></div>
+          <div class="term-input">
+            <span class="prompt">></span>
+            <input id="terminal-input" autocomplete="off" aria-label="Terminal input" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Messenger window -->
+      <div class="window win-messenger hidden" id="messenger-window" data-title="Kaine" style="left:620px;top:90px;">
+        <div class="win-header"><div class="win-title">KAINE — MESSENGER</div><div class="win-actions"><button class="btn-min">—</button><button class="btn-close">✕</button></div></div>
+        <div class="win-body">
+          <div id="messenger" class="messenger" aria-live="polite"></div>
+          <div class="msg-input"><input id="msg-input" placeholder="send: answer <text> or submit_irl <code>" aria-label="Messenger input" /></div>
+        </div>
+      </div>
+
+      <!-- Case File window -->
+      <div class="window win-case hidden" id="case-window" data-title="Case File" style="left:60px;top:540px;">
+        <div class="win-header"><div class="win-title">CASE FILE</div><div class="win-actions"><button class="btn-min">—</button><button class="btn-close">✕</button></div></div>
+        <div class="win-body">
+          <div id="casefile" class="casefile"></div>
+          <div class="case-tools">
+            <input id="package-input" placeholder="package code ICE-01 ICE-02 ..." aria-label="Package input" />
+            <button id="package-btn" class="pkg-btn">Package</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Market window -->
+      <div class="window win-market hidden" id="market-window" data-title="Marketplace" style="left:620px;top:540px;">
+        <div class="win-header"><div class="win-title">MARKET</div><div class="win-actions"><button class="btn-min">—</button><button class="btn-close">✕</button></div></div>
+        <div class="win-body">
+          <div id="market" class="market"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="quickbar" role="toolbar" aria-label="Quick commands">
+      <button class="quick" id="btn-scan">scan_network</button>
+      <button class="quick" id="btn-status">status</button>
+      <button class="quick" id="btn-help">help</button>
+      <button class="quick" id="btn-clear">clear</button>
+    </footer>
+  </div>
+
+  <!-- Puzzle modal -->
+  <div id="puzzle-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="puzzle-title">
+    <div class="modal-card">
+      <h2 id="puzzle-title">Авторизация — Введите ответ</h2>
+      <p>Чтобы разблокировать терминал, решите простую задачу:</p>
+      <div class="puzzle"><code id="puzzle-text">Uijt jt b tfdsfu nfttbhf</code></div>
+      <div class="hint">Подсказка: это Caesar / ROT (сдвиг назад на 1)</div>
+      <input id="puzzle-answer" placeholder="Введите ответ..." aria-label="Puzzle answer" />
+      <div class="modal-actions"><button id="puzzle-submit" class="primary">Подтвердить</button></div>
+      <div id="puzzle-msg" class="puzzle-msg" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- Print view (cards) -->
+  <div id="print-cards" class="print-cards hidden" aria-hidden="true"></div>
+
+  <!-- Glitch overlay used for dramatic effects -->
+  <div id="glitch-overlay" class="glitch hidden" aria-hidden="true"></div>
+
+  <script src="js/terminal.js"></script>
+  <script src="js/game-logic.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
